@@ -3,17 +3,23 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import { getDashboardPath } from "@/lib/dashboard";
 import { useAuthStore } from "@/stores/auth.store";
+import { AccountRole } from "@/types/roles";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
+  allowedRoles?: AccountRole[];
 }
 
 export default function ProtectedRoute({
   children,
+  allowedRoles,
 }: ProtectedRouteProps) {
   const router = useRouter();
   const pathname = usePathname();
+
+  const user = useAuthStore((state) => state.user);
 
   const isAuthenticated = useAuthStore(
     (state) => state.isAuthenticated
@@ -28,18 +34,32 @@ export default function ProtectedRoute({
       return;
     }
 
-    if (!isAuthenticated) {
+    // Not logged in
+    if (!isAuthenticated || !user) {
       router.replace(
-        `/login?redirect=${encodeURIComponent(pathname)}`// Redirect to login with the current path as a query parameter
+        `/login?redirect=${encodeURIComponent(pathname)}`
       );
+
+      return;
+    }
+
+    // Logged in but wrong role
+    if (
+      allowedRoles &&
+      !allowedRoles.includes(user.role)
+    ) {
+      router.replace(getDashboardPath(user.role));
     }
   }, [
     isInitialized,
     isAuthenticated,
+    user,
+    allowedRoles,
     pathname,
     router,
   ]);
 
+  // Still initializing auth
   if (!isInitialized) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#f8f6f2]">
@@ -50,7 +70,16 @@ export default function ProtectedRoute({
     );
   }
 
-  if (!isAuthenticated) {
+  // Not authenticated
+  if (!isAuthenticated || !user) {
+    return null;
+  }
+
+  // Wrong role
+  if (
+    allowedRoles &&
+    !allowedRoles.includes(user.role)
+  ) {
     return null;
   }
 

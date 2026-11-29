@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+
+
 export const createRestaurantSchema = z.object({
   restaurant: z.object({
     name: z
@@ -46,4 +48,46 @@ export const createRestaurantSchema = z.object({
 
 export type CreateRestaurantInput = z.infer<
   typeof createRestaurantSchema
+>;
+
+
+
+export const updateRestaurantSchema = z.object({
+  name: z
+    .string()
+    .min(2, "Restaurant name must be at least 2 characters")
+    .max(100, "Restaurant name cannot exceed 100 characters")
+    .trim()
+    .optional(),
+
+  email: z
+    .string()
+    .email("Invalid restaurant email address")
+    .trim()
+    .toLowerCase()
+    .optional(),
+
+  phone: z
+    .string()
+    .trim()
+    .optional(),
+
+  address: z
+    .string()
+    .trim()
+    .optional(),
+});
+
+export type UpdateRestaurantInput = z.infer<
+  typeof updateRestaurantSchema
+>;
+
+
+
+export const updateRestaurantStatusSchema = z.object({
+  isActive: z.boolean(),
+});
+
+export type UpdateRestaurantStatusInput = z.infer<
+  typeof updateRestaurantStatusSchema
 >;

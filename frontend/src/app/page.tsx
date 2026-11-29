@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { getAuthSession } from "@/lib/auth";
+import { getDashboardPath } from "@/lib/dashboard";
 
 export default function HomePage() {
   const router = useRouter();
@@ -11,8 +12,8 @@ export default function HomePage() {
   useEffect(() => {
     const session = getAuthSession();
 
-    if (session?.accessToken) {
-      router.replace("/dashboard");
+    if (session?.accessToken && session.user) {
+      router.replace(getDashboardPath(session.user.role));
     } else {
       router.replace("/login");
     }
