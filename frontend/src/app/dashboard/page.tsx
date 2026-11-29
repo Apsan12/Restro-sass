@@ -177,7 +177,7 @@ export default function DashboardPage() {
             <div className="xl:col-span-3"><Reveal><RevenueChart /></Reveal></div>
             <div className="xl:col-span-2"><Reveal at={150}><RecentOrders /></Reveal></div>
           </div>
-
+//
           <Reveal><QuickActions /></Reveal>
         </div>
       </DashboardShell>
